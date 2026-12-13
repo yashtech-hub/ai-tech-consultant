@@ -1,0 +1,29 @@
+[
+  {
+    "transcript_id": "TR-A",
+    "project_id": "proj-trades-search",
+    "project_name": "Regional Trades Directory — Search & Mobile UX",
+    "meeting_label": "Meeting A",
+    "meeting_date": "2026-12-09",
+    "is_followup": false,
+    "file": "meeting_a_website_search.txt"
+  },
+  {
+    "transcript_id": "TR-B",
+    "project_id": "proj-artisan-checkout",
+    "project_name": "Artisan Marketplace — Checkout & Notifications",
+    "meeting_label": "Meeting B",
+    "meeting_date": "2026-12-10",
+    "is_followup": false,
+    "file": "meeting_b_ecommerce_checkout.txt"
+  },
+  {
+    "transcript_id": "TR-C",
+    "project_id": "proj-trades-search",
+    "project_name": "Regional Trades Directory — Search & Mobile UX",
+    "meeting_label": "Meeting C (Follow-up)",
+    "meeting_date": "2026-12-12",
+    "is_followup": true,
+    "file": "meeting_c_followup_scope_change.txt"
+  }
+]

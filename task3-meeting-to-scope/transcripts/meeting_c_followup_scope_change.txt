@@ -1,0 +1,13 @@
+Meeting C: Follow-Up & Scope Change Request (Linked to Meeting A)
+Date: 2026-12-12
+Participants: Priya (Consultant), Jordan (Client - Regional Trades Directory)
+
+[00:00:18] Priya: Hi Jordan, following up on our approved Meeting A scope for the Regional Trades Directory. You mentioned some changes before kickoff?
+[00:00:45] Jordan: Yes, our leadership reviewed the baseline proposal. First, we are REMOVING the Progressive Web App offline caching request completely—we don't need PWA or offline mode anymore.
+[00:01:30] Priya: Noted—we will remove PWA offline caching from the scope and reduce those estimated hours. What else changed?
+[00:01:55] Jordan: On the mobile UX requirement, we still want the sticky mobile header and top search bar, AND we also need a new sticky floating "Call Contractor" bar pinned to the bottom of mobile listing pages.
+[00:02:45] Priya: That modifies the mobile UX deliverable. Anything new being added?
+[00:03:10] Jordan: Yes, two additions. First, our ops team needs to export filtered contractor member lists to CSV from the admin panel. Second, we want a brand-new QuickBooks Online two-way invoice sync built before launch—that wasn't in our first call.
+[00:04:15] Priya: QuickBooks Online two-way invoice sync is definitely outside the approved Meeting A baseline and will require a separate quote and discovery. Also, any update on the January 20 target deadline?
+[00:04:40] Jordan: Because of our trade show, we need to move the target launch date earlier to January 10 instead of January 20, and keep standard category/location search filters plus multi-select custom attribute filters intact.
+[00:05:25] Priya: Understood. Let's update the scope against our approved Meeting A baseline, flag QuickBooks sync as out-of-scope for separate quotation, and reassess the timeline for January 10.

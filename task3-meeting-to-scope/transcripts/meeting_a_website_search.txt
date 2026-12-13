@@ -1,0 +1,16 @@
+Meeting A: Website Search, Filters & Mobile UX Discovery
+Date: 2026-12-09
+Participants: Priya (Consultant), Jordan (Client - Regional Trades Directory)
+
+[00:00:15] Priya: Thanks for joining today, Jordan. Walk me through what feels broken on your current directory site.
+[00:00:40] Jordan: Honestly, our website search isn't great. Customers tell us it takes too long to find local contractors, and we really want category and location radius filters with keyword autocomplete.
+[00:01:25] Priya: Got it. Right now do you have categories and location radius enabled in your search widget, or are you thinking of additional custom attribute filters too?
+[00:02:05] Jordan: We definitely want standard category, sub-category, and location radius filters right away. On top of that, we'd love multi-select custom attribute filters like license status and hourly price slider.
+[00:03:10] Priya: Good distinction. What about mobile visitors? You mentioned mobile bounce rates in your email.
+[00:03:35] Jordan: Yes! On mobile phones under 768px the sidebar covers the listings and the search bar is buried at the bottom. We need a sticky mobile header, the search bar moved to the top, and the sidebar hidden on mobile.
+[00:04:30] Priya: Makes complete sense. Anything else on your wishlist?
+[00:04:55] Jordan: Maybe add AI semantic search too so people can type natural sentences like "plumber near Austin open Sunday", and if possible an installable Progressive Web App with offline caching for field technicians.
+[00:05:45] Priya: Let's be clear on priorities and timeline. What is must-have versus optional, and when do you hope to launch?
+[00:06:15] Jordan: Standard category/radius search and the mobile header/search bar fixes are must-haves before January 20. Multi-select attribute filters are should-have. AI semantic search and PWA offline caching are nice-to-have if budget allows—our total target budget is around $4,500, and we can assign our ops lead to test on staging within 3 days of delivery.
+[00:07:20] Priya: One open question: roughly how many contractor listings and custom attributes do you have?
+[00:07:45] Jordan: Around 8,500 listings, and about 6 custom attributes, though we haven't finalized the exact attribute names yet.

@@ -1,0 +1,14 @@
+Meeting B: E-Commerce Checkout, Notifications & Payment Workflow
+Date: 2026-12-10
+Participants: Priya (Consultant), Elena (Client - Artisan Marketplace Directory)
+
+[00:00:12] Priya: Hi Elena, let's scope out your checkout and payment workflow changes.
+[00:00:35] Elena: Sure. First, we need Stripe live payments configured properly with webhook signature verification, plus regional sales tax and percentage promo codes for holiday campaigns.
+[00:01:20] Priya: Understood. Are you selling single platform plans or multi-vendor products?
+[00:01:45] Elena: Both! That's the second piece: we want multi-vendor split payouts where Stripe automatically splits each order between our platform fee and the individual artisan vendor, plus a multi-item cart upsell drawer.
+[00:02:40] Priya: Okay, those are two very different levels of complexity. What about order notifications after checkout?
+[00:03:05] Elena: We want clean email payment receipts sent through our Mailgun SMTP relay on port 587 with TLS, AND we want automated multi-step WhatsApp order tracking notifications via Twilio whenever an order status changes.
+[00:04:00] Priya: Let's check external dependencies. Do you already have an approved Twilio WhatsApp Business sender and Stripe Connect Express onboarding legal terms?
+[00:04:30] Elena: We have a regular Stripe account and Mailgun DNS records ready, but we have NOT applied for Twilio WhatsApp approval yet. Also, our finance team wants real-time FedEx shipping carrier rate calculation at checkout.
+[00:05:25] Priya: Thanks for flagging that. Which items are critical for Phase 1?
+[00:05:50] Elena: Stripe gateway setup, promo codes, tax settings, and Mailgun SMTP email receipts are must-have for February 1. Multi-vendor split payouts, WhatsApp Twilio tracking, and FedEx live shipping rates can be scoped cleanly so we see exact effort and external blockers first.
