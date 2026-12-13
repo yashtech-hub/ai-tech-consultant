@@ -18,49 +18,85 @@ const SCREEN2_HTML = `<!DOCTYPE html>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Support Inbox Copilot · AI Tech Consultant</title>
   <style>
-    :root { --bg:#0f172a; --card:#1e293b; --muted:#94a3b8; --text:#f8fafc; --accent:#38bdf8; --ok:#22c55e; --warn:#f59e0b; --err:#ef4444; --border:#334155; }
-    * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
-    body { margin:0; background:var(--bg); color:var(--text); }
-    header { padding:16px 24px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
-    .nav a { color:var(--accent); text-decoration:none; margin-left:14px; font-size:14px; }
-    main { max-width:1280px; margin:20px auto; padding:0 16px; display:grid; grid-template-columns: 360px 1fr; gap:18px; }
+    :root {
+      --bg:#060913; --surface:#0f172a; --surface-2:#131c31; --border:#1e293b; --border-hi:#334155;
+      --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --indigo:#6366f1;
+      --ok:#10b981; --warn:#f59e0b; --err:#ef4444;
+    }
+    * { box-sizing:border-box; font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif; }
+    body {
+      margin:0; min-height:100vh; color:var(--text);
+      background: radial-gradient(800px 380px at 85% -10%, rgba(99,102,241,.13), transparent 60%), var(--bg);
+    }
+    header {
+      position:sticky; top:0; z-index:10;
+      padding:14px 28px; border-bottom:1px solid var(--border);
+      background:rgba(6,9,19,.85); backdrop-filter:blur(10px);
+      display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;
+    }
+    .nav { display:flex; gap:8px; flex-wrap:wrap; }
+    .nav a {
+      color:var(--muted); text-decoration:none; font-size:13px; font-weight:500;
+      padding:6px 12px; border-radius:8px; border:1px solid transparent; transition:all .15s;
+    }
+    .nav a:hover, .nav a.active { color:var(--text); background:var(--surface); border-color:var(--border-hi); }
+    main { max-width:1320px; margin:22px auto; padding:0 18px; display:grid; grid-template-columns: 370px 1fr; gap:20px; }
     @media (max-width: 960px) { main { grid-template-columns:1fr; } }
-    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; }
-    h1 { font-size:20px; margin:0; } h2 { font-size:15px; margin:0 0 10px; }
-    .list { max-height:540px; overflow:auto; display:flex; flex-direction:column; gap:8px; }
-    .item { padding:10px; border:1px solid var(--border); border-radius:8px; background:#0b1220; cursor:pointer; font-size:13px; }
-    .item.active { border-color:var(--accent); }
-    .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:600; }
-    .ok { background:rgba(34,197,94,.2); color:#4ade80; }
-    .warn { background:rgba(245,158,11,.2); color:#fbbf24; }
-    .err { background:rgba(239,68,68,.2); color:#f87171; }
-    textarea, input, select { width:100%; padding:9px 11px; border-radius:8px; border:1px solid var(--border); background:#0b1220; color:var(--text); margin-bottom:8px; }
-    button { background:var(--accent); color:#082f49; border:none; padding:8px 13px; border-radius:8px; font-weight:600; cursor:pointer; font-size:13px; }
-    button.secondary { background:#334155; color:var(--text); }
-    button.danger { background:var(--err); color:#fff; }
+    .card {
+      background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:18px;
+      box-shadow:0 12px 30px -18px rgba(0,0,0,.8);
+    }
+    h1 { font-size:19px; margin:0 0 3px; letter-spacing:-0.01em; }
+    h2 { font-size:15px; margin:0 0 10px; color:#e2e8f0; }
+    .list { max-height:600px; overflow:auto; display:flex; flex-direction:column; gap:8px; padding-right:4px; }
+    .item {
+      padding:11px 12px; border:1px solid var(--border); border-radius:10px; background:#070c18;
+      cursor:pointer; font-size:13px; transition:border-color .15s, background .15s;
+    }
+    .item:hover { border-color:var(--border-hi); background:#0b1222; }
+    .item.active { border-color:var(--accent); background:rgba(56,189,248,.07); }
+    .badge { display:inline-flex; align-items:center; padding:3px 9px; border-radius:999px; font-size:11px; font-weight:600; }
+    .ok { background:rgba(16,185,129,.16); color:#34d399; border:1px solid rgba(16,185,129,.28); }
+    .warn { background:rgba(245,158,11,.16); color:#fbbf24; border:1px solid rgba(245,158,11,.28); }
+    .err { background:rgba(239,68,68,.16); color:#f87171; border:1px solid rgba(239,68,68,.28); }
+    textarea, input, select {
+      width:100%; padding:10px 12px; border-radius:9px; border:1px solid var(--border-hi);
+      background:#070c18; color:var(--text); margin-bottom:9px; font-size:13px; outline:none;
+    }
+    textarea:focus, input:focus, select:focus { border-color:var(--accent); }
+    button {
+      background:linear-gradient(135deg,#38bdf8,#6366f1); color:#fff; border:none;
+      padding:9px 14px; border-radius:9px; font-weight:600; cursor:pointer; font-size:13px; transition:opacity .15s;
+    }
+    button:hover { opacity:.92; }
+    button.secondary { background:var(--surface-2); color:#e2e8f0; border:1px solid var(--border-hi); }
+    button.danger { background:rgba(239,68,68,.18); color:#fca5a5; border:1px solid rgba(239,68,68,.35); }
     .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
     .muted { color:var(--muted); font-size:12px; }
-    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px; }
-    @media (max-width:800px){ .grid2 { grid-template-columns:1fr; } }
+    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    @media (max-width:820px){ .grid2 { grid-template-columns:1fr; } }
+    .bar-bg { height:6px; border-radius:999px; background:#1e293b; overflow:hidden; margin-top:4px; }
+    .bar-fill { height:100%; background:linear-gradient(90deg,#38bdf8,#10b981); }
   </style>
 </head>
 <body>
   <header>
     <div>
       <h1>Support Inbox Copilot (TypeScript)</h1>
-      <div class="muted" id="statusBar">Checking Task 1 Knowledge Brain...</div>
+      <div class="muted" id="statusBar">Checking Knowledge Brain connection...</div>
     </div>
     <nav class="nav">
       <a href="http://127.0.0.1:8000">Portal</a>
       <a href="http://127.0.0.1:8001">Knowledge Brain</a>
-      <a href="http://127.0.0.1:8003">Meeting to Scope</a>
+      <a class="active" href="http://127.0.0.1:8002">Inbox Copilot</a>
+      <a href="http://127.0.0.1:8003">Scope Builder</a>
     </nav>
   </header>
   <main>
     <section class="card">
-      <div class="row" style="justify-content:space-between; margin-bottom:8px;">
-        <h2>Customer Emails (55)</h2>
-        <select id="catFilter" style="width:auto; margin:0;" onchange="loadEmails()">
+      <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+        <h2 style="margin:0;">Customer Queue (55)</h2>
+        <select id="catFilter" style="width:auto; margin:0; padding:6px 10px;" onchange="loadEmails()">
           <option value="">All Categories</option>
           <option value="how_to">how_to</option>
           <option value="troubleshooting">troubleshooting</option>
@@ -74,15 +110,15 @@ const SCREEN2_HTML = `<!DOCTYPE html>
       <div id="emailList" class="list"></div>
     </section>
 
-    <section style="display:flex; flex-direction:column; gap:16px;">
+    <section style="display:flex; flex-direction:column; gap:18px;">
       <div class="card" id="workspace">
         <h2>Select an email to draft &amp; review</h2>
-        <div class="muted">Task 2 queries Task 1 over HTTP, validates structured draft JSON, and tracks 20 consecutive unchanged approvals.</div>
+        <div class="muted">Inbox Copilot queries Knowledge Brain over HTTP, validates structured draft JSON, and enforces the 20-consecutive-approval gate.</div>
       </div>
 
       <div class="grid2">
         <div class="card">
-          <h2>20-Consecutive-Approval Autonomy Tracker</h2>
+          <h2>20-Consecutive-Approval Tracker</h2>
           <div id="autonomyTable" class="muted">Loading...</div>
         </div>
         <div class="card">
@@ -186,12 +222,16 @@ const SCREEN2_HTML = `<!DOCTYPE html>
     async function loadAutonomy() {
       const r = await fetch('/autonomy');
       const rows = await r.json();
-      document.getElementById('autonomyTable').innerHTML = rows.map(s =>
-        '<div style="padding:6px 0;border-bottom:1px solid var(--border);font-size:12px;">' +
-        '<strong>' + s.category + '</strong>: streak ' + s.consecutive_unchanged + '/20 ' +
-        (s.safety_locked ? '<span class="badge err">Safety Locked</span>' : (s.autonomy_enabled ? '<span class="badge ok">Auto ON</span>' : '<span class="badge warn">Manual</span>')) +
-        '</div>'
-      ).join('');
+      document.getElementById('autonomyTable').innerHTML = rows.map(s => {
+        const pct = Math.min(100, Math.round((s.consecutive_unchanged / 20) * 100));
+        return '<div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:12px;">' +
+          '<div class="row" style="justify-content:space-between;"><strong>' + s.category + '</strong>' +
+          '<span>' + s.consecutive_unchanged + '/20 ' +
+          (s.safety_locked ? '<span class="badge err">Safety Locked</span>' : (s.autonomy_enabled ? '<span class="badge ok">Auto ON</span>' : '<span class="badge warn">Manual</span>')) +
+          '</span></div>' +
+          '<div class="bar-bg"><div class="bar-fill" style="width:' + pct + '%"></div></div>' +
+          '</div>';
+      }).join('');
     }
 
     async function loadLearning() {

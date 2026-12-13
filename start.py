@@ -42,69 +42,152 @@ PORTAL_HTML = f"""<!DOCTYPE html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Tech Consultant — Unified Portal</title>
+  <title>AI Tech Consultant — Workspace Portal</title>
   <style>
-    :root {{ --bg:#0f172a; --card:#1e293b; --muted:#94a3b8; --text:#f8fafc; --accent:#38bdf8; --ok:#22c55e; --err:#ef4444; --border:#334155; }}
-    * {{ box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }}
-    body {{ margin:0; background:var(--bg); color:var(--text); }}
-    main {{ max-width:1080px; margin:48px auto; padding:0 20px; }}
-    .grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:18px; margin-top:24px; }}
-    .card {{ background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; display:flex; flex-direction:column; justify-content:space-between; }}
-    h1 {{ margin:0 0 8px; font-size:28px; }}
-    p {{ color:var(--muted); line-height:1.5; font-size:14px; }}
-    .badge {{ display:inline-block; padding:3px 9px; border-radius:999px; font-size:12px; font-weight:600; margin-bottom:10px; }}
-    .ok {{ background:rgba(34,197,94,.2); color:#4ade80; }}
-    .err {{ background:rgba(239,68,68,.2); color:#f87171; }}
-    a.btn {{ display:inline-block; background:var(--accent); color:#082f49; text-decoration:none; padding:10px 14px; border-radius:8px; font-weight:700; text-align:center; margin-top:12px; }}
+    :root {{
+      --bg:#060913; --surface:#0f172a; --surface-2:#131c31; --border:#1e293b; --border-hi:#334155;
+      --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --indigo:#6366f1;
+      --ok:#10b981; --warn:#f59e0b; --err:#ef4444;
+    }}
+    * {{ box-sizing:border-box; font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif; }}
+    body {{
+      margin:0; min-height:100vh; color:var(--text);
+      background: radial-gradient(900px 450px at 15% -10%, rgba(56,189,248,.14), transparent 60%),
+                  radial-gradient(800px 420px at 85% 0%, rgba(99,102,241,.14), transparent 60%),
+                  var(--bg);
+    }}
+    .topbar {{
+      border-bottom:1px solid var(--border); background:rgba(6,9,19,.8); backdrop-filter:blur(10px);
+      padding:14px 28px; display:flex; justify-content:space-between; align-items:center;
+    }}
+    .brand {{ display:flex; align-items:center; gap:10px; font-weight:700; font-size:16px; letter-spacing:-0.01em; }}
+    .logo-dot {{ width:10px; height:10px; border-radius:50%; background:linear-gradient(135deg,var(--accent),var(--indigo)); box-shadow:0 0 12px var(--accent); }}
+    .pill-muted {{ font-size:12px; color:var(--muted); border:1px solid var(--border); padding:4px 10px; border-radius:999px; background:var(--surface); }}
+    main {{ max-width:1160px; margin:48px auto; padding:0 24px; }}
+    .hero {{ max-width:760px; margin-bottom:32px; }}
+    .eyebrow {{ display:inline-flex; align-items:center; gap:8px; font-size:12px; font-weight:600; color:var(--accent); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:10px; }}
+    h1 {{ margin:0 0 12px; font-size:36px; line-height:1.15; letter-spacing:-0.025em; }}
+    .subtitle {{ color:var(--muted); font-size:16px; line-height:1.6; margin:0; }}
+    .arch-strip {{
+      display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:20px;
+      padding:12px 16px; border-radius:12px; background:var(--surface); border:1px solid var(--border); font-size:13px; color:var(--muted);
+    }}
+    .arch-node {{ color:var(--text); font-weight:600; background:var(--surface-2); padding:4px 10px; border-radius:8px; border:1px solid var(--border-hi); }}
+    .grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(310px,1fr)); gap:20px; margin-top:28px; }}
+    .card {{
+      background:linear-gradient(180deg, rgba(19,28,49,.85), rgba(15,23,42,.95));
+      border:1px solid var(--border); border-radius:16px; padding:24px;
+      display:flex; flex-direction:column; justify-content:space-between;
+      transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+      box-shadow:0 12px 32px -16px rgba(0,0,0,.7);
+    }}
+    .card:hover {{ transform:translateY(-3px); border-color:var(--border-hi); box-shadow:0 18px 40px -16px rgba(56,189,248,.18); }}
+    .card-top {{ display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }}
+    .icon-box {{
+      width:38px; height:38px; border-radius:10px; display:flex; align-items:center; justify-content:center;
+      font-weight:700; font-size:15px; background:rgba(56,189,248,.12); color:var(--accent); border:1px solid rgba(56,189,248,.25);
+    }}
+    .badge {{ display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:600; }}
+    .badge::before {{ content:''; width:7px; height:7px; border-radius:50%; background:currentColor; }}
+    .ok {{ background:rgba(16,185,129,.14); color:#34d399; border:1px solid rgba(16,185,129,.25); }}
+    .err {{ background:rgba(239,68,68,.14); color:#f87171; border:1px solid rgba(239,68,68,.25); }}
+    h2 {{ margin:0 0 8px; font-size:20px; letter-spacing:-0.01em; }}
+    .desc {{ color:var(--muted); font-size:14px; line-height:1.55; margin:0 0 16px; }}
+    .meta {{ font-size:12px; color:#cbd5e1; background:rgba(2,6,23,.55); border:1px solid var(--border); border-radius:8px; padding:8px 10px; margin-bottom:16px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }}
+    a.btn {{
+      display:flex; align-items:center; justify-content:center; gap:8px;
+      background:linear-gradient(135deg, #38bdf8, #6366f1); color:#ffffff; text-decoration:none;
+      padding:11px 16px; border-radius:10px; font-weight:600; font-size:14px;
+      transition:opacity .15s ease;
+    }}
+    a.btn:hover {{ opacity:.92; }}
   </style>
 </head>
 <body>
+  <header class="topbar">
+    <div class="brand"><span class="logo-dot"></span> AI Tech Consultant</div>
+    <div class="pill-muted">Shared Knowledge API · Local Workspace</div>
+  </header>
   <main>
-    <h1>AI Tech Consultant</h1>
-    <p>One shared Knowledge Brain service (Python) powering the Inbox Agent (TypeScript) and Meeting-to-Scope Agent Team (Python).</p>
+    <div class="hero">
+      <div class="eyebrow">Connected Operations Suite</div>
+      <h1>One Knowledge Brain, Three Workflows</h1>
+      <p class="subtitle">A shared Python knowledge service powering a strict TypeScript inbox copilot and a multi-agent meeting-to-scope builder.</p>
+      <div class="arch-strip">
+        <span class="arch-node">Knowledge Brain (:8001)</span>
+        <span>→ HTTP POST /query →</span>
+        <span class="arch-node">Support Inbox Copilot (:8002)</span>
+        <span>+</span>
+        <span class="arch-node">Meeting-to-Scope Builder (:8003)</span>
+      </div>
+    </div>
+
     <div class="grid">
       <div class="card">
         <div>
-          <span class="badge" id="b1">Checking...</span>
+          <div class="card-top">
+            <div class="icon-box">KB</div>
+            <span class="badge" id="b1">Checking...</span>
+          </div>
           <h2>Knowledge Brain</h2>
-          <p>Polite sitemap ingestion, multimodal screenshot indexing, hybrid retrieval, citations, daily delta sync, and human expert escalations.</p>
+          <p class="desc">Polite sitemap ingestion, multimodal screenshot indexing, hybrid vector + FTS5 search, citations, daily delta sync, and human escalations.</p>
+          <div class="meta" id="m1">Loading KB metrics...</div>
         </div>
-        <a class="btn" href="http://127.0.0.1:{KB_PORT}">Open Knowledge Chat</a>
+        <a class="btn" href="http://127.0.0.1:{KB_PORT}">Open Knowledge Chat →</a>
       </div>
+
       <div class="card">
         <div>
-          <span class="badge" id="b2">Checking...</span>
+          <div class="card-top">
+            <div class="icon-box" style="background:rgba(99,102,241,.14);color:#818cf8;border-color:rgba(99,102,241,.3);">IN</div>
+            <span class="badge" id="b2">Checking...</span>
+          </div>
           <h2>Support Inbox Copilot</h2>
-          <p>Classifies 55+ customer emails, queries Knowledge Brain over HTTP, drafts structured replies, logs edits, and enforces the 20-streak autonomy gate.</p>
+          <p class="desc">Triages 55 customer emails, queries Knowledge Brain over HTTP, drafts grounded replies, logs edits, and enforces the 20-approval autonomy gate.</p>
+          <div class="meta" id="m2">Loading Inbox metrics...</div>
         </div>
-        <a class="btn" href="http://127.0.0.1:{INBOX_PORT}">Open Inbox Review</a>
+        <a class="btn" href="http://127.0.0.1:{INBOX_PORT}">Open Inbox Review →</a>
       </div>
+
       <div class="card">
         <div>
-          <span class="badge" id="b3">Checking...</span>
+          <div class="card-top">
+            <div class="icon-box" style="background:rgba(16,185,129,.12);color:#34d399;border-color:rgba(16,185,129,.28);">SC</div>
+            <span class="badge" id="b3">Checking...</span>
+          </div>
           <h2>Meeting-to-Scope Builder</h2>
-          <p>Staged transcript analysis, product feasibility checks, Scope of Work, Low/Likely/High hour estimates, baseline diffing, and human approval gate.</p>
+          <p class="desc">Staged transcript analysis, live feasibility checks via Task 1, Low/Likely/High estimates, baseline diffing, and human approval gating.</p>
+          <div class="meta" id="m3">Loading Scope metrics...</div>
         </div>
-        <a class="btn" href="http://127.0.0.1:{SCOPE_PORT}">Open Scope Builder</a>
+        <a class="btn" href="http://127.0.0.1:{SCOPE_PORT}">Open Scope Builder →</a>
       </div>
     </div>
   </main>
   <script>
-    async function probe(url, id, label) {{
-      const el = document.getElementById(id);
+    async function probe(url, badgeId, metaId, label, formatter) {{
+      const el = document.getElementById(badgeId);
+      const meta = document.getElementById(metaId);
       try {{
         const r = await fetch(url);
         const d = await r.json();
         el.className = 'badge ok';
-        el.textContent = label + ' · Online (' + (d.llm_provider || 'ok') + ')';
+        el.textContent = label + ' · Online';
+        meta.textContent = formatter(d);
       }} catch {{
         el.className = 'badge err';
         el.textContent = label + ' · Unavailable';
+        meta.textContent = 'Service not reachable at ' + url;
       }}
     }}
-    probe('http://127.0.0.1:{KB_PORT}/health', 'b1', 'Port {KB_PORT}');
-    probe('http://127.0.0.1:{INBOX_PORT}/health', 'b2', 'Port {INBOX_PORT}');
-    probe('http://127.0.0.1:{SCOPE_PORT}/health', 'b3', 'Port {SCOPE_PORT}');
+    probe('http://127.0.0.1:{KB_PORT}/health', 'b1', 'm1', 'Port {KB_PORT}', d =>
+      `mode=${{d.llm_provider}} · articles=${{d.active_articles}} · chunks=${{d.active_chunks}} · escalations=${{d.open_escalations}}`
+    );
+    probe('http://127.0.0.1:{INBOX_PORT}/health', 'b2', 'm2', 'Port {INBOX_PORT}', d =>
+      `mode=${{d.llm_provider}} · emails=${{d.email_count}} · prompt=${{d.active_prompt_version}}`
+    );
+    probe('http://127.0.0.1:{SCOPE_PORT}/health', 'b3', 'm3', 'Port {SCOPE_PORT}', d =>
+      `mode=${{d.llm_provider}} · rate=${{d.currency}} ${{d.hourly_rate}}/hr · kb=${{d.knowledge_brain?.ok ? 'ok' : 'down'}}`
+    );
   </script>
 </body>
 </html>"""

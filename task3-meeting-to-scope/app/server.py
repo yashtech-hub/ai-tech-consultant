@@ -24,47 +24,84 @@ SCREEN3_HTML = r"""<!DOCTYPE html>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Meeting-to-Scope Builder · AI Tech Consultant</title>
   <style>
-    :root { --bg:#0f172a; --card:#1e293b; --muted:#94a3b8; --text:#f8fafc; --accent:#38bdf8; --ok:#22c55e; --warn:#f59e0b; --err:#ef4444; --border:#334155; }
-    * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
-    body { margin:0; background:var(--bg); color:var(--text); }
-    header { padding:16px 24px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
-    .nav a { color:var(--accent); text-decoration:none; margin-left:14px; font-size:14px; }
-    main { max-width:1280px; margin:20px auto; padding:0 16px; display:grid; grid-template-columns: 380px 1fr; gap:18px; }
+    :root {
+      --bg:#060913; --surface:#0f172a; --surface-2:#131c31; --border:#1e293b; --border-hi:#334155;
+      --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --indigo:#6366f1;
+      --ok:#10b981; --warn:#f59e0b; --err:#ef4444;
+    }
+    * { box-sizing:border-box; font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif; }
+    body {
+      margin:0; min-height:100vh; color:var(--text);
+      background: radial-gradient(800px 380px at 50% -15%, rgba(16,185,129,.11), transparent 60%), var(--bg);
+    }
+    header {
+      position:sticky; top:0; z-index:10;
+      padding:14px 28px; border-bottom:1px solid var(--border);
+      background:rgba(6,9,19,.85); backdrop-filter:blur(10px);
+      display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;
+    }
+    .nav { display:flex; gap:8px; flex-wrap:wrap; }
+    .nav a {
+      color:var(--muted); text-decoration:none; font-size:13px; font-weight:500;
+      padding:6px 12px; border-radius:8px; border:1px solid transparent; transition:all .15s;
+    }
+    .nav a:hover, .nav a.active { color:var(--text); background:var(--surface); border-color:var(--border-hi); }
+    main { max-width:1320px; margin:22px auto; padding:0 18px; display:grid; grid-template-columns: 390px 1fr; gap:20px; }
     @media (max-width: 960px) { main { grid-template-columns:1fr; } }
-    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; }
-    h1 { font-size:20px; margin:0; } h2 { font-size:15px; margin:0 0 10px; } h3 { font-size:14px; margin:12px 0 6px; }
-    textarea, input, select { width:100%; padding:9px 11px; border-radius:8px; border:1px solid var(--border); background:#0b1220; color:var(--text); margin-bottom:8px; }
-    button { background:var(--accent); color:#082f49; border:none; padding:8px 13px; border-radius:8px; font-weight:600; cursor:pointer; font-size:13px; }
-    button.ok { background:var(--ok); color:#052e16; }
-    button.secondary { background:#334155; color:var(--text); }
-    button.warn { background:var(--warn); color:#1e293b; }
+    .card {
+      background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:18px;
+      box-shadow:0 12px 30px -18px rgba(0,0,0,.8);
+    }
+    h1 { font-size:19px; margin:0 0 3px; letter-spacing:-0.01em; }
+    h2 { font-size:15px; margin:0 0 10px; color:#e2e8f0; }
+    h3 { font-size:14px; margin:16px 0 8px; color:#e2e8f0; }
+    textarea, input, select {
+      width:100%; padding:10px 12px; border-radius:9px; border:1px solid var(--border-hi);
+      background:#070c18; color:var(--text); margin-bottom:9px; font-size:13px; outline:none;
+    }
+    textarea:focus, input:focus { border-color:var(--accent); }
+    button {
+      background:linear-gradient(135deg,#38bdf8,#6366f1); color:#fff; border:none;
+      padding:9px 14px; border-radius:9px; font-weight:600; cursor:pointer; font-size:13px; transition:opacity .15s;
+    }
+    button:hover { opacity:.92; }
+    button.ok { background:linear-gradient(135deg,#10b981,#059669); color:#fff; }
+    button.secondary { background:var(--surface-2); color:#e2e8f0; border:1px solid var(--border-hi); }
+    button.warn { background:rgba(245,158,11,.18); color:#fbbf24; border:1px solid rgba(245,158,11,.35); }
     .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-    .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:600; }
-    .ok-b { background:rgba(34,197,94,.2); color:#4ade80; }
-    .warn-b { background:rgba(245,158,11,.2); color:#fbbf24; }
-    .err-b { background:rgba(239,68,68,.2); color:#f87171; }
+    .badge { display:inline-flex; align-items:center; padding:3px 9px; border-radius:999px; font-size:11px; font-weight:600; }
+    .ok-b { background:rgba(16,185,129,.16); color:#34d399; border:1px solid rgba(16,185,129,.28); }
+    .warn-b { background:rgba(245,158,11,.16); color:#fbbf24; border:1px solid rgba(245,158,11,.28); }
+    .err-b { background:rgba(239,68,68,.16); color:#f87171; border:1px solid rgba(239,68,68,.28); }
     .muted { color:var(--muted); font-size:12px; }
-    table { width:100%; border-collapse:collapse; font-size:12px; margin-top:6px; }
-    th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--border); }
-    .box { background:#0b1220; border:1px solid var(--border); border-radius:8px; padding:10px; margin-top:8px; font-size:13px; }
+    table { width:100%; border-collapse:collapse; font-size:12.5px; margin-top:8px; background:#070c18; border-radius:10px; overflow:hidden; }
+    th { background:var(--surface-2); color:#cbd5e1; font-weight:600; }
+    th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--border); }
+    .box { background:#070c18; border:1px solid var(--border); border-radius:10px; padding:12px; margin-top:8px; font-size:13px; }
+    .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:12px 0; }
+    @media (max-width:720px){ .kpis { grid-template-columns:repeat(2,1fr); } }
+    .kpi { background:#070c18; border:1px solid var(--border); border-radius:10px; padding:10px 12px; }
+    .kpi .lbl { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
+    .kpi .val { font-size:18px; font-weight:700; margin-top:3px; color:#f8fafc; }
   </style>
 </head>
 <body>
   <header>
     <div>
       <h1>Meeting-to-Scope Builder</h1>
-      <div class="muted" id="healthLine">Checking Task 1 Knowledge Brain...</div>
+      <div class="muted" id="healthLine">Checking Knowledge Brain connection...</div>
     </div>
     <nav class="nav">
       <a href="http://127.0.0.1:8000">Portal</a>
       <a href="http://127.0.0.1:8001">Knowledge Brain</a>
-      <a href="http://127.0.0.1:8002">Inbox Agent</a>
+      <a href="http://127.0.0.1:8002">Inbox Copilot</a>
+      <a class="active" href="http://127.0.0.1:8003">Scope Builder</a>
     </nav>
   </header>
   <main>
     <section class="card">
       <h2>1. Load or Paste Meeting Transcript</h2>
-      <div class="row" style="margin-bottom:8px;">
+      <div class="row" style="margin-bottom:10px;">
         <button class="secondary" onclick="loadSample('TR-A')">Meeting A (Search)</button>
         <button class="secondary" onclick="loadSample('TR-B')">Meeting B (Checkout)</button>
         <button class="warn" onclick="loadSample('TR-C')">Meeting C (Follow-up)</button>
@@ -73,20 +110,20 @@ SCREEN3_HTML = r"""<!DOCTYPE html>
       <input id="projectName" placeholder="Project Name" value="Regional Trades Directory — Search & Mobile UX" />
       <div class="row">
         <input id="meetingLabel" style="flex:1;" placeholder="Meeting Label" value="Meeting A" />
-        <label style="font-size:12px; display:flex; align-items:center; gap:4px; margin-bottom:8px;">
+        <label class="muted" style="display:flex; align-items:center; gap:5px; margin-bottom:8px;">
           <input type="checkbox" id="isFollowup" style="width:auto; margin:0;" /> Follow-up
         </label>
       </div>
-      <textarea id="transcriptText" rows="12" placeholder="Paste meeting transcript with [HH:MM:SS] Speaker: ..."></textarea>
-      <button onclick="runPipeline()">Run 5-Agent Scope Pipeline</button>
+      <textarea id="transcriptText" rows="11" placeholder="Paste meeting transcript with [HH:MM:SS] Speaker: ..."></textarea>
+      <button style="width:100%;" onclick="runPipeline()">Run 5-Agent Scope Pipeline</button>
 
-      <h3 style="margin-top:16px;">Saved Projects &amp; Versions</h3>
+      <h3 style="margin-top:18px;">Saved Projects &amp; Versions</h3>
       <div id="projectsList" class="muted">None yet.</div>
     </section>
 
     <section class="card" id="outputPane">
       <h2>2. Requirements, Feasibility, Estimates &amp; Approval</h2>
-      <div class="muted">Run Meeting A, approve the baseline, then run Meeting C as a follow-up to inspect scope comparison &amp; out-of-scope flags.</div>
+      <div class="muted">Load Meeting A, run the pipeline, approve the baseline, then load Meeting C as a follow-up to inspect scope comparison and out-of-scope flags.</div>
     </section>
   </main>
 
@@ -183,6 +220,12 @@ SCREEN3_HTML = r"""<!DOCTYPE html>
         '<h2>' + v.project_id + ' · v' + v.version + ' (' + v.meeting_label + ')</h2>' +
         '<span class="badge ' + statusCls + '">' + v.status + (v.sent_at ? ' · SENT' : '') + '</span></div>' +
         '<div class="muted">Model: ' + v.model_used + ' | ' + v.latency_ms + 'ms | $' + v.cost_usd + ' | Chunks: ' + v.analysis.chunk_count + '</div>' +
+        '<div class="kpis">' +
+        '<div class="kpi"><div class="lbl">Requirements</div><div class="val">' + v.analysis.requirements.length + '</div></div>' +
+        '<div class="kpi"><div class="lbl">Low / Likely / High</div><div class="val">' + v.estimation.total_low_hours + ' / ' + v.estimation.total_likely_hours + ' / ' + v.estimation.total_high_hours + 'h</div></div>' +
+        '<div class="kpi"><div class="lbl">Indicative Total</div><div class="val">' + v.estimation.currency + ' ' + v.estimation.estimated_likely_price + '</div></div>' +
+        '<div class="kpi"><div class="lbl">Approval Gate</div><div class="val">' + (v.status === 'approved' ? 'Approved' : 'Locked') + '</div></div>' +
+        '</div>' +
         '<div class="row" style="margin-top:10px;">' +
         '<input id="reviewerName" style="width:180px;margin:0;" value="senior-consultant" />' +
         '<button class="ok" onclick="approveVer(\\'' + v.project_id + '\\',' + v.version + ')">Approve Baseline</button>' +

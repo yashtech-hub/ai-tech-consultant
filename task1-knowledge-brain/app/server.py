@@ -36,27 +36,58 @@ SCREEN1_HTML = """<!DOCTYPE html>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Knowledge Brain · AI Tech Consultant</title>
   <style>
-    :root { --bg:#0f172a; --card:#1e293b; --muted:#94a3b8; --text:#f8fafc; --accent:#38bdf8; --ok:#22c55e; --warn:#f59e0b; --err:#ef4444; --border:#334155; }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin:0; background:var(--bg); color:var(--text); }
-    header { padding:16px 24px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
-    .nav a { color:var(--accent); text-decoration:none; margin-left:14px; font-size:14px; }
-    main { max-width:1180px; margin:24px auto; padding:0 16px; display:grid; grid-template-columns: 1.5fr 1fr; gap:20px; }
-    @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
-    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; }
-    h1 { font-size:20px; margin:0; } h2 { font-size:16px; margin:0 0 12px; }
-    textarea, input, select { width:100%; padding:10px 12px; border-radius:8px; border:1px solid var(--border); background:#0b1220; color:var(--text); margin-bottom:10px; }
-    button { background:var(--accent); color:#082f49; border:none; padding:9px 14px; border-radius:8px; font-weight:600; cursor:pointer; }
-    button.secondary { background:#334155; color:var(--text); }
-    button.warn { background:var(--warn); color:#1e293b; }
+    :root {
+      --bg:#060913; --surface:#0f172a; --surface-2:#131c31; --border:#1e293b; --border-hi:#334155;
+      --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --indigo:#6366f1;
+      --ok:#10b981; --warn:#f59e0b; --err:#ef4444;
+    }
+    * { box-sizing:border-box; font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif; }
+    body {
+      margin:0; min-height:100vh; color:var(--text);
+      background: radial-gradient(800px 380px at 10% -10%, rgba(56,189,248,.12), transparent 60%), var(--bg);
+    }
+    header {
+      position:sticky; top:0; z-index:10;
+      padding:14px 28px; border-bottom:1px solid var(--border);
+      background:rgba(6,9,19,.85); backdrop-filter:blur(10px);
+      display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;
+    }
+    .nav { display:flex; gap:8px; flex-wrap:wrap; }
+    .nav a {
+      color:var(--muted); text-decoration:none; font-size:13px; font-weight:500;
+      padding:6px 12px; border-radius:8px; border:1px solid transparent; transition:all .15s;
+    }
+    .nav a:hover, .nav a.active { color:var(--text); background:var(--surface); border-color:var(--border-hi); }
+    main { max-width:1240px; margin:24px auto; padding:0 20px; display:grid; grid-template-columns: 1.55fr 1fr; gap:22px; }
+    @media (max-width: 940px) { main { grid-template-columns: 1fr; } }
+    .card {
+      background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:20px;
+      box-shadow:0 12px 30px -18px rgba(0,0,0,.8);
+    }
+    h1 { font-size:19px; margin:0 0 3px; letter-spacing:-0.01em; }
+    h2 { font-size:15px; margin:0 0 12px; color:#e2e8f0; }
+    textarea, input, select {
+      width:100%; padding:10px 13px; border-radius:10px; border:1px solid var(--border-hi);
+      background:#070c18; color:var(--text); margin-bottom:10px; font-size:13px; outline:none;
+    }
+    textarea:focus, input:focus, select:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(56,189,248,.12); }
+    button {
+      background:linear-gradient(135deg,#38bdf8,#6366f1); color:#fff; border:none;
+      padding:9px 15px; border-radius:9px; font-weight:600; cursor:pointer; font-size:13px; transition:opacity .15s;
+    }
+    button:hover { opacity:.92; }
+    button.secondary { background:var(--surface-2); color:#e2e8f0; border:1px solid var(--border-hi); }
+    button.warn { background:rgba(245,158,11,.18); color:#fbbf24; border:1px solid rgba(245,158,11,.35); }
+    .chip { font-size:12px; padding:6px 10px; border-radius:999px; }
     .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
-    .badge { display:inline-block; padding:3px 8px; border-radius:999px; font-size:12px; font-weight:600; }
-    .ok { background:rgba(34,197,94,.2); color:#4ade80; }
-    .warn-b { background:rgba(245,158,11,.2); color:#fbbf24; }
-    .err-b { background:rgba(239,68,68,.2); color:#f87171; }
-    .source-item { border:1px solid var(--border); border-radius:8px; padding:10px; margin-top:8px; background:#0b1220; font-size:13px; }
-    .muted { color:var(--muted); font-size:13px; }
-    .pre { white-space:pre-wrap; line-height:1.5; background:#0b1220; padding:12px; border-radius:8px; border:1px solid var(--border); }
+    .badge { display:inline-flex; align-items:center; padding:3px 9px; border-radius:999px; font-size:11px; font-weight:600; }
+    .ok { background:rgba(16,185,129,.16); color:#34d399; border:1px solid rgba(16,185,129,.28); }
+    .warn-b { background:rgba(245,158,11,.16); color:#fbbf24; border:1px solid rgba(245,158,11,.28); }
+    .err-b { background:rgba(239,68,68,.16); color:#f87171; border:1px solid rgba(239,68,68,.28); }
+    .source-item { border:1px solid var(--border); border-radius:10px; padding:12px; margin-top:10px; background:#070c18; font-size:13px; }
+    .muted { color:var(--muted); font-size:12px; }
+    .pre { white-space:pre-wrap; line-height:1.6; background:#070c18; padding:14px; border-radius:10px; border:1px solid var(--border); font-size:13.5px; }
+    code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px; color:#7dd3fc; }
   </style>
 </head>
 <body>
@@ -66,37 +97,40 @@ SCREEN1_HTML = """<!DOCTYPE html>
       <div class="muted" id="healthLine">Loading knowledge status...</div>
     </div>
     <nav class="nav">
-      <a href="http://127.0.0.1:8000" target="_self">Portal</a>
-      <a href="http://127.0.0.1:8002" target="_self">Inbox Agent</a>
-      <a href="http://127.0.0.1:8003" target="_self">Meeting to Scope</a>
+      <a href="http://127.0.0.1:8000">Portal</a>
+      <a class="active" href="http://127.0.0.1:8001">Knowledge Brain</a>
+      <a href="http://127.0.0.1:8002">Inbox Copilot</a>
+      <a href="http://127.0.0.1:8003">Scope Builder</a>
       <a href="/openapi.json" target="_blank">API Docs</a>
     </nav>
   </header>
   <main>
     <section class="card">
       <h2>Ask Product Knowledge</h2>
-      <textarea id="question" rows="3" placeholder="e.g. How do I upload my website logo and what max width is shown in settings?"></textarea>
+      <textarea id="question" rows="3" placeholder="Ask about Brilliant Directories settings, Stripe, refunds, search filters, or screenshots..."></textarea>
       <div class="row">
-        <select id="retrievalMode" style="width:auto; flex:1;">
+        <select id="retrievalMode" style="width:auto; flex:1; margin-bottom:0;">
           <option value="hybrid_rerank">Hybrid + Rerank (Recommended)</option>
           <option value="hybrid">Hybrid (Vector + FTS5)</option>
           <option value="vector">Vector Only</option>
           <option value="keyword">Keyword FTS5 Only</option>
         </select>
-        <label style="font-size:13px; display:flex; align-items:center; gap:6px;">
+        <label class="muted" style="display:flex; align-items:center; gap:6px; padding:0 6px;">
           <input type="checkbox" id="autoEscalate" checked style="width:auto; margin:0;" /> Escalate if unknown
         </label>
         <button onclick="askQuestion()">Ask Brain</button>
       </div>
-      <div class="row" style="margin-top:6px;">
-        <button class="secondary" onclick="setQ('How do I upload a website logo and what is the max logo width?')">Sample: Logo + Screenshot</button>
-        <button class="secondary" onclick="setQ('How do I connect Stripe and fix webhook_signature_invalid?')">Sample: Stripe</button>
-        <button class="secondary" onclick="setQ('Does Brilliant Directories support real-time GraphQL inventory sync?')">Sample: Unanswerable</button>
+      <div class="row" style="margin-top:10px;">
+        <button class="secondary chip" onclick="setQ('How do I upload a website logo and what is the max logo width?')">Logo + Screenshot</button>
+        <button class="secondary chip" onclick="setQ('How do I connect Stripe and fix webhook_signature_invalid?')">Stripe Setup</button>
+        <button class="secondary chip" onclick="setQ('Does Brilliant Directories support real-time GraphQL inventory sync?')">Unsupported Query</button>
       </div>
-      <div id="answerBox" style="margin-top:14px;"></div>
+      <div id="answerBox" style="margin-top:16px;">
+        <div class="muted">Enter a question or pick a sample chip above to test grounded retrieval, screenshot details, and citations.</div>
+      </div>
     </section>
 
-    <section style="display:flex; flex-direction:column; gap:16px;">
+    <section style="display:flex; flex-direction:column; gap:18px;">
       <div class="card">
         <h2>Ingestion &amp; Freshness</h2>
         <div class="row">
@@ -104,7 +138,7 @@ SCREEN1_HTML = """<!DOCTYPE html>
           <button class="warn" onclick="runSync('fixtures_delta','incremental')">Simulate Daily Delta</button>
           <button class="secondary" onclick="runSync('sitemap','incremental')">Crawl Live Sitemap</button>
         </div>
-        <div id="syncStatus" class="muted" style="margin-top:10px;"></div>
+        <div id="syncStatus" class="muted" style="margin-top:10px;">Ready for incremental sitemap checks.</div>
       </div>
 
       <div class="card">
