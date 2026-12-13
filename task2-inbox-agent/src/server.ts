@@ -85,11 +85,11 @@ const SCREEN2_HTML = `<!DOCTYPE html>
       <h1>Support Inbox Copilot (TypeScript)</h1>
       <div class="muted" id="statusBar">Checking Knowledge Brain connection...</div>
     </div>
-    <nav class="nav">
-      <a href="http://127.0.0.1:8000">Portal</a>
-      <a href="http://127.0.0.1:8001">Knowledge Brain</a>
-      <a class="active" href="http://127.0.0.1:8002">Inbox Copilot</a>
-      <a href="http://127.0.0.1:8003">Scope Builder</a>
+    <nav class="nav" id="topNav">
+      <a href="/">Portal</a>
+      <a href="/kb/">Knowledge Brain</a>
+      <a class="active" href="/inbox/">Inbox Copilot</a>
+      <a href="/scope/">Scope Builder</a>
     </nav>
   </header>
   <main>
@@ -130,11 +130,18 @@ const SCREEN2_HTML = `<!DOCTYPE html>
   </main>
 
   <script>
+    if (!location.pathname.startsWith('/inbox')) {
+      const links = document.querySelectorAll('#topNav a');
+      if (links[0]) links[0].href = 'http://127.0.0.1:8000';
+      if (links[1]) links[1].href = 'http://127.0.0.1:8001';
+      if (links[2]) links[2].href = 'http://127.0.0.1:8002';
+      if (links[3]) links[3].href = 'http://127.0.0.1:8003';
+    }
     let emails = [];
     let selectedId = null;
 
     async function loadHealth() {
-      const r = await fetch('/health');
+      const r = await fetch('health');
       const h = await r.json();
       const kbMsg = h.knowledge_brain.ok
         ? 'Knowledge Brain: Connected (' + h.knowledge_brain.active_articles + ' articles)'
@@ -145,7 +152,7 @@ const SCREEN2_HTML = `<!DOCTYPE html>
 
     async function loadEmails() {
       const cat = document.getElementById('catFilter').value;
-      const r = await fetch('/emails');
+      const r = await fetch('emails');
       emails = await r.json();
       const filtered = cat ? emails.filter(e => (e.expected_category === cat || (e.latest_draft && e.latest_draft.category === cat))) : emails;
       const list = document.getElementById('emailList');
@@ -194,7 +201,7 @@ const SCREEN2_HTML = `<!DOCTYPE html>
     }
 
     async function generateDraft(emailId) {
-      await fetch('/emails/' + emailId + '/draft', { method: 'POST', headers: {'Content-Type':'application/json'}, body: '{}' });
+      await fetch('emails/' + emailId + '/draft', { method: 'POST', headers: {'Content-Type':'application/json'}, body: '{}' });
       await loadEmails();
       renderWorkspace();
       await loadHealth();
@@ -203,7 +210,7 @@ const SCREEN2_HTML = `<!DOCTYPE html>
     async function submitReview(draftId, action) {
       const replyEl = document.getElementById('replyBox');
       const reasonEl = document.getElementById('reasonBox');
-      await fetch('/drafts/' + draftId + '/review', {
+      await fetch('drafts/' + draftId + '/review', {
         method: 'POST',
         headers: {'Content-Type':'application/json'},
         body: JSON.stringify({
@@ -220,7 +227,7 @@ const SCREEN2_HTML = `<!DOCTYPE html>
     }
 
     async function loadAutonomy() {
-      const r = await fetch('/autonomy');
+      const r = await fetch('autonomy');
       const rows = await r.json();
       document.getElementById('autonomyTable').innerHTML = rows.map(s => {
         const pct = Math.min(100, Math.round((s.consecutive_unchanged / 20) * 100));
@@ -235,7 +242,7 @@ const SCREEN2_HTML = `<!DOCTYPE html>
     }
 
     async function loadLearning() {
-      const r = await fetch('/learning');
+      const r = await fetch('learning');
       const d = await r.json();
       document.getElementById('learningBox').innerHTML =
         '<div style="font-size:13px;">Feedback count: <strong>' + d.patterns.total_feedback + '</strong> | Edit rate: <strong>' + (d.patterns.edit_rate * 100).toFixed(1) + '%</strong></div>' +

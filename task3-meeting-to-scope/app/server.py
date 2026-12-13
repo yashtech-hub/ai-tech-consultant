@@ -91,11 +91,11 @@ SCREEN3_HTML = r"""<!DOCTYPE html>
       <h1>Meeting-to-Scope Builder</h1>
       <div class="muted" id="healthLine">Checking Knowledge Brain connection...</div>
     </div>
-    <nav class="nav">
-      <a href="http://127.0.0.1:8000">Portal</a>
-      <a href="http://127.0.0.1:8001">Knowledge Brain</a>
-      <a href="http://127.0.0.1:8002">Inbox Copilot</a>
-      <a class="active" href="http://127.0.0.1:8003">Scope Builder</a>
+    <nav class="nav" id="topNav">
+      <a href="/">Portal</a>
+      <a href="/kb/">Knowledge Brain</a>
+      <a href="/inbox/">Inbox Copilot</a>
+      <a class="active" href="/scope/">Scope Builder</a>
     </nav>
   </header>
   <main>
@@ -128,11 +128,18 @@ SCREEN3_HTML = r"""<!DOCTYPE html>
   </main>
 
   <script>
+    if (!location.pathname.startsWith('/scope')) {
+      const links = document.querySelectorAll('#topNav a');
+      if (links[0]) links[0].href = 'http://127.0.0.1:8000';
+      if (links[1]) links[1].href = 'http://127.0.0.1:8001';
+      if (links[2]) links[2].href = 'http://127.0.0.1:8002';
+      if (links[3]) links[3].href = 'http://127.0.0.1:8003';
+    }
     let samples = [];
     let currentVersion = null;
 
     async function loadHealth() {
-      const r = await fetch('/health');
+      const r = await fetch('health');
       const h = await r.json();
       const kbMsg = h.knowledge_brain.ok
         ? 'Knowledge Brain: Connected (' + h.knowledge_brain.active_articles + ' articles)'
@@ -141,7 +148,7 @@ SCREEN3_HTML = r"""<!DOCTYPE html>
     }
 
     async function loadSamples() {
-      const r = await fetch('/transcripts/samples');
+      const r = await fetch('transcripts/samples');
       samples = await r.json();
     }
 
@@ -158,7 +165,7 @@ SCREEN3_HTML = r"""<!DOCTYPE html>
     async function runPipeline() {
       const pane = document.getElementById('outputPane');
       pane.innerHTML = '<div class="muted">Running Transcript Analyst -> Feasibility (Task 1 API) -> Scope -> Estimation -> Proposal...</div>';
-      const r = await fetch('/projects/process', {
+      const r = await fetch('projects/process', {
         method: 'POST',
         headers: {'Content-Type':'application/json'},
         body: JSON.stringify({
@@ -175,7 +182,7 @@ SCREEN3_HTML = r"""<!DOCTYPE html>
     }
 
     async function loadProjects() {
-      const r = await fetch('/projects');
+      const r = await fetch('projects');
       const list = await r.json();
       document.getElementById('projectsList').innerHTML = list.map(p =>
         '<div class="box"><strong>' + p.project_id + '</strong> (approved v' + p.approved_version + ')<br/>' +
@@ -185,7 +192,7 @@ SCREEN3_HTML = r"""<!DOCTYPE html>
     }
 
     async function openVersion(pid, ver) {
-      const r = await fetch('/projects/' + pid + '/versions/' + ver);
+      const r = await fetch('projects/' + pid + '/versions/' + ver);
       currentVersion = await r.json();
       renderVersion(currentVersion);
     }
@@ -243,7 +250,7 @@ SCREEN3_HTML = r"""<!DOCTYPE html>
     }
 
     async function approveVer(pid, ver) {
-      const r = await fetch('/projects/' + pid + '/versions/' + ver + '/approve', {
+      const r = await fetch('projects/' + pid + '/versions/' + ver + '/approve', {
         method: 'POST',
         headers: {'Content-Type':'application/json'},
         body: JSON.stringify({ reviewer: document.getElementById('reviewerName').value || 'reviewer', notes: 'Reviewed scope and estimates' })
@@ -254,7 +261,7 @@ SCREEN3_HTML = r"""<!DOCTYPE html>
     }
 
     async function sendVer(pid, ver) {
-      const r = await fetch('/projects/' + pid + '/versions/' + ver + '/send', { method: 'POST' });
+      const r = await fetch('projects/' + pid + '/versions/' + ver + '/send', { method: 'POST' });
       const d = await r.json();
       document.getElementById('gateMsg').textContent = r.ok ? 'Proposal sent at ' + d.sent_at : ('GATE BLOCKED (' + r.status + '): ' + d.error);
       if (r.ok) openVersion(pid, ver);

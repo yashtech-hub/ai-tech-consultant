@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: ai-tech-consultant
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: LLM_PROVIDER
+        value: auto
+      - key: ANTHROPIC_API_KEY
+        sync: false

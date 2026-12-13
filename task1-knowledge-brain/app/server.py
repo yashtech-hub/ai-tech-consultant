@@ -96,12 +96,12 @@ SCREEN1_HTML = """<!DOCTYPE html>
       <h1>Knowledge Brain</h1>
       <div class="muted" id="healthLine">Loading knowledge status...</div>
     </div>
-    <nav class="nav">
-      <a href="http://127.0.0.1:8000">Portal</a>
-      <a class="active" href="http://127.0.0.1:8001">Knowledge Brain</a>
-      <a href="http://127.0.0.1:8002">Inbox Copilot</a>
-      <a href="http://127.0.0.1:8003">Scope Builder</a>
-      <a href="/openapi.json" target="_blank">API Docs</a>
+    <nav class="nav" id="topNav">
+      <a href="/">Portal</a>
+      <a class="active" href="/kb/">Knowledge Brain</a>
+      <a href="/inbox/">Inbox Copilot</a>
+      <a href="/scope/">Scope Builder</a>
+      <a href="openapi.json" target="_blank">API Docs</a>
     </nav>
   </header>
   <main>
@@ -148,10 +148,17 @@ SCREEN1_HTML = """<!DOCTYPE html>
     </section>
   </main>
   <script>
+    if (!location.pathname.startsWith('/kb')) {
+      const links = document.querySelectorAll('#topNav a');
+      if (links[0]) links[0].href = 'http://127.0.0.1:8000';
+      if (links[1]) links[1].href = 'http://127.0.0.1:8001';
+      if (links[2]) links[2].href = 'http://127.0.0.1:8002';
+      if (links[3]) links[3].href = 'http://127.0.0.1:8003';
+    }
     function setQ(t) { document.getElementById('question').value = t; }
     async function loadHealth() {
       try {
-        const r = await fetch('/health');
+        const r = await fetch('health');
         const h = await r.json();
         document.getElementById('healthLine').textContent =
           `Mode: ${h.llm_provider} | Articles: ${h.active_articles} | Chunks: ${h.active_chunks} | Images: ${h.active_images} | Open Escalations: ${h.open_escalations}`;
@@ -165,7 +172,7 @@ SCREEN1_HTML = """<!DOCTYPE html>
       const box = document.getElementById('answerBox');
       box.innerHTML = '<div class="muted">Retrieving evidence and generating answer...</div>';
       try {
-        const r = await fetch('/query', {
+        const r = await fetch('query', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -203,7 +210,7 @@ SCREEN1_HTML = """<!DOCTYPE html>
     }
     async function runSync(source, mode) {
       document.getElementById('syncStatus').textContent = 'Running ingestion...';
-      const r = await fetch('/ingestion/run', {
+      const r = await fetch('ingestion/run', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ source, mode, max_pages: 25 })
@@ -214,7 +221,7 @@ SCREEN1_HTML = """<!DOCTYPE html>
       loadHealth();
     }
     async function loadEscalations() {
-      const r = await fetch('/escalations');
+      const r = await fetch('escalations');
       const list = await r.json();
       const el = document.getElementById('escalationList');
       if (!list.length) { el.textContent = 'No escalations recorded.'; return; }
@@ -232,7 +239,7 @@ SCREEN1_HTML = """<!DOCTYPE html>
     async function resolveEsc(id) {
       const ans = document.getElementById('ans-' + id).value.trim();
       if (!ans) return;
-      await fetch('/escalations/' + id + '/resolve', {
+      await fetch('escalations/' + id + '/resolve', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ answer: ans, approved_by: 'senior-consultant', scope_note: 'Expert verified' })

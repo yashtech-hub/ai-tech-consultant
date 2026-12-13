@@ -53,13 +53,28 @@ python start.py --open
 
 **Web Pages Available Once Running:**
 - **Unified Portal:** `http://127.0.0.1:8000`
-- **Knowledge Brain:** `http://127.0.0.1:8001`
-- **Support Inbox Copilot:** `http://127.0.0.1:8002`
-- **Meeting-to-Scope Builder:** `http://127.0.0.1:8003`
+- **Knowledge Brain:** `http://127.0.0.1:8000/kb/` (direct: `:8001`)
+- **Support Inbox Copilot:** `http://127.0.0.1:8000/inbox/` (direct: `:8002`)
+- **Meeting-to-Scope Builder:** `http://127.0.0.1:8000/scope/` (direct: `:8003`)
 
 Press `Ctrl+C` in the terminal to stop all services cleanly.
 
 **VS Code Shortcut:** Open the folder in VS Code and press **`Ctrl+Shift+B`** → **Start AI Tech Consultant**.
+
+## Get a Live Public URL
+The portal on port `8000` reverse-proxies `/kb/`, `/inbox/`, and `/scope/` so the entire stack works from **one public URL**:
+
+- **Option A — Cloud Deploy on Render (Permanent URL):**
+  1. Push this repo to GitHub and open [dashboard.render.com](https://dashboard.render.com) → **New + → Web Service** (or **Blueprint** using `render.yaml`).
+  2. Select `ai-tech-consultant` (Docker runtime), optionally add `ANTHROPIC_API_KEY` under Environment, and click **Deploy**.
+  3. Render gives you a live HTTPS URL like `https://ai-tech-consultant.onrender.com`.
+
+- **Option B — Instant Tunnel From Your PC (Zero Cloud Setup):**
+  With `python start.py` running locally, open a second terminal and run:
+  ```powershell
+  npx -y cloudflared tunnel --url http://127.0.0.1:8000
+  ```
+  It prints a public `https://....trycloudflare.com` URL immediately.
 
 ## Run Tests & Evaluations
 ```bash

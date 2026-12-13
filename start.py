@@ -9,7 +9,7 @@ import subprocess
 import sys
 import time
 import webbrowser
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import httpx
 
@@ -32,7 +32,8 @@ def load_dotenv(env_path: Path) -> None:
 
 load_dotenv(ROOT_DIR / ".env")
 
-PORTAL_PORT = int(os.getenv("PORTAL_PORT", "8000"))
+PORTAL_HOST = os.getenv("PORTAL_HOST", "0.0.0.0")
+PORTAL_PORT = int(os.getenv("PORT", os.getenv("PORTAL_PORT", "8000")))
 KB_PORT = int(os.getenv("KB_PORT", "8001"))
 INBOX_PORT = int(os.getenv("INBOX_PORT", "8002"))
 SCOPE_PORT = int(os.getenv("SCOPE_PORT", "8003"))
@@ -133,7 +134,7 @@ PORTAL_HTML = f"""<!DOCTYPE html>
           <p class="desc">Polite sitemap ingestion, multimodal screenshot indexing, hybrid vector + FTS5 search, citations, daily delta sync, and human escalations.</p>
           <div class="meta" id="m1">Loading KB metrics...</div>
         </div>
-        <a class="btn" href="http://127.0.0.1:{KB_PORT}">Open Knowledge Chat →</a>
+        <a class="btn" href="/kb/">Open Knowledge Chat →</a>
       </div>
 
       <div class="card">
@@ -146,7 +147,7 @@ PORTAL_HTML = f"""<!DOCTYPE html>
           <p class="desc">Triages 55 customer emails, queries Knowledge Brain over HTTP, drafts grounded replies, logs edits, and enforces the 20-approval autonomy gate.</p>
           <div class="meta" id="m2">Loading Inbox metrics...</div>
         </div>
-        <a class="btn" href="http://127.0.0.1:{INBOX_PORT}">Open Inbox Review →</a>
+        <a class="btn" href="/inbox/">Open Inbox Review →</a>
       </div>
 
       <div class="card">
@@ -159,7 +160,7 @@ PORTAL_HTML = f"""<!DOCTYPE html>
           <p class="desc">Staged transcript analysis, live feasibility checks via Task 1, Low/Likely/High estimates, baseline diffing, and human approval gating.</p>
           <div class="meta" id="m3">Loading Scope metrics...</div>
         </div>
-        <a class="btn" href="http://127.0.0.1:{SCOPE_PORT}">Open Scope Builder →</a>
+        <a class="btn" href="/scope/">Open Scope Builder →</a>
       </div>
     </div>
   </main>
@@ -179,13 +180,13 @@ PORTAL_HTML = f"""<!DOCTYPE html>
         meta.textContent = 'Service not reachable at ' + url;
       }}
     }}
-    probe('http://127.0.0.1:{KB_PORT}/health', 'b1', 'm1', 'Port {KB_PORT}', d =>
+    probe('/kb/health', 'b1', 'm1', 'Port {KB_PORT}', d =>
       `mode=${{d.llm_provider}} · articles=${{d.active_articles}} · chunks=${{d.active_chunks}} · escalations=${{d.open_escalations}}`
     );
-    probe('http://127.0.0.1:{INBOX_PORT}/health', 'b2', 'm2', 'Port {INBOX_PORT}', d =>
+    probe('/inbox/health', 'b2', 'm2', 'Port {INBOX_PORT}', d =>
       `mode=${{d.llm_provider}} · emails=${{d.email_count}} · prompt=${{d.active_prompt_version}}`
     );
-    probe('http://127.0.0.1:{SCOPE_PORT}/health', 'b3', 'm3', 'Port {SCOPE_PORT}', d =>
+    probe('/scope/health', 'b3', 'm3', 'Port {SCOPE_PORT}', d =>
       `mode=${{d.llm_provider}} · rate=${{d.currency}} ${{d.hourly_rate}}/hr · kb=${{d.knowledge_brain?.ok ? 'ok' : 'down'}}`
     );
   </script>
@@ -193,12 +194,68 @@ PORTAL_HTML = f"""<!DOCTYPE html>
 </html>"""
 
 
+PROXY_ROUTES = {
+    "/kb": f"http://127.0.0.1:{KB_PORT}",
+    "/inbox": f"http://127.0.0.1:{INBOX_PORT}",
+    "/scope": f"http://127.0.0.1:{SCOPE_PORT}",
+}
+
+
 class PortalHandler(BaseHTTPRequestHandler):
-    def do_GET(self) -> None:
-        self.send_response(200)
-        self.send_header("Content-Type", "text/html; charset=utf-8")
+    def _proxy(self, method: str) -> None:
+        for prefix, target_base in PROXY_ROUTES.items():
+            if self.path == prefix:
+                self.send_response(302)
+                self.send_header("Location", prefix + "/")
+                self.end_headers()
+                return
+            if self.path.startswith(prefix + "/"):
+                subpath = self.path[len(prefix):]
+                url = target_base + subpath
+                length = int(self.headers.get("Content-Length", "0") or "0")
+                body = self.rfile.read(length) if length > 0 else None
+                fwd_headers = {}
+                if "Content-Type" in self.headers:
+                    fwd_headers["Content-Type"] = self.headers["Content-Type"]
+                if "X-API-Key" in self.headers:
+                    fwd_headers["X-API-Key"] = self.headers["X-API-Key"]
+                try:
+                    with httpx.Client(timeout=45.0) as client:
+                        resp = client.request(method, url, content=body, headers=fwd_headers)
+                    self.send_response(resp.status_code)
+                    ct = resp.headers.get("Content-Type", "application/json")
+                    self.send_header("Content-Type", ct)
+                    self.end_headers()
+                    self.wfile.write(resp.content)
+                except Exception as exc:
+                    self.send_response(502)
+                    self.send_header("Content-Type", "application/json")
+                    self.end_headers()
+                    self.wfile.write(f'{{"error":"Upstream unavailable","details":"{type(exc).__name__}"}}'.encode("utf-8"))
+                return
+
+        if method == "GET" and (self.path == "/" or self.path.startswith("/?")):
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.end_headers()
+            self.wfile.write(PORTAL_HTML.encode("utf-8"))
+            return
+
+        if method == "GET" and self.path == "/health":
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(b'{"status":"ok","service":"portal"}')
+            return
+
+        self.send_response(404)
         self.end_headers()
-        self.wfile.write(PORTAL_HTML.encode("utf-8"))
+
+    def do_GET(self) -> None:
+        self._proxy("GET")
+
+    def do_POST(self) -> None:
+        self._proxy("POST")
 
     def log_message(self, format: str, *args) -> None:
         return
@@ -254,7 +311,7 @@ def main() -> None:
         procs.append(p3)
         wait_for_health(f"http://127.0.0.1:{SCOPE_PORT}/health", "Task 3 Meeting to Scope")
 
-        portal = HTTPServer(("127.0.0.1", PORTAL_PORT), PortalHandler)
+        portal = ThreadingHTTPServer((PORTAL_HOST, PORTAL_PORT), PortalHandler)
         portal_url = f"http://127.0.0.1:{PORTAL_PORT}"
         print(f"\nUnified Portal running at: {portal_url}")
         print(f"  - Knowledge Brain:         http://127.0.0.1:{KB_PORT}")
