@@ -1,0 +1,16 @@
+# Python dependencies for Task 1 (Knowledge Brain) and Task 3 (Meeting to Scope)
+# Core runtime (already compatible with Python 3.12+ / 3.14)
+starlette>=0.40.0
+uvicorn>=0.30.0
+pydantic>=2.9.0
+httpx>=0.27.0
+lxml>=5.2.0
+numpy>=1.26.0
+pillow>=10.4.0
+tenacity>=8.5.0
+python-multipart>=0.0.9
+
+# Optional / recommended for live Claude SDK & pytest runner
+anthropic>=0.45.0
+pytest>=8.3.0
+fastapi>=0.115.0

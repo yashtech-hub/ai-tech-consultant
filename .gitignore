@@ -1,0 +1,27 @@
+# Environments & secrets
+.env
+*.env.local
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Node / TypeScript
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Runtime databases & crawl caches
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/images/
+data/crawl_cache/
+*.log
+
+# Evaluation output artifacts (keep committed summary CSVs if desired, ignore temp)
+evaluation/tmp/
