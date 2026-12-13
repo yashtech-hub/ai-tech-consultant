@@ -1,0 +1,17 @@
+{
+  "name": "ai-tech-consultant-inbox-agent",
+  "version": "1.0.0",
+  "description": "Task 2: TypeScript Inbox Agent calling Task 1 Knowledge Brain API with 20-consecutive-approval autonomy safeguards.",
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.ts",
+    "test": "node --test tests/inbox_agent.test.ts",
+    "eval": "node evaluation/run_eval.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0"
+  }
+}
